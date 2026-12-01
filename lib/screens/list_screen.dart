@@ -1,7 +1,8 @@
-
 import 'package:flutter/material.dart';
+
 import '../models/booking.dart';
 import '../data/dummy_bookings.dart';
+import 'detail_screen.dart';
 
 class ListScreen extends StatefulWidget {
   const ListScreen({super.key});
@@ -11,8 +12,7 @@ class ListScreen extends StatefulWidget {
 }
 
 class _ListScreenState extends State<ListScreen> {
-  final TextEditingController _searchController =
-      TextEditingController();
+  final TextEditingController _searchController = TextEditingController();
 
   String _searchQuery = '';
   String _selectedRoom = 'All Rooms';
@@ -30,8 +30,7 @@ class _ListScreenState extends State<ListScreen> {
           booking.matricNo.contains(query);
 
       final matchesRoom =
-          _selectedRoom == 'All Rooms' ||
-          booking.room == _selectedRoom;
+          _selectedRoom == 'All Rooms' || booking.room == _selectedRoom;
 
       return matchesSearch && matchesRoom;
     }).toList();
@@ -49,10 +48,7 @@ class _ListScreenState extends State<ListScreen> {
   }
 
   void _showFilter() {
-    final rooms = [
-      'All Rooms',
-      ..._bookings.map((b) => b.room).toSet(),
-    ];
+    final rooms = ['All Rooms', ..._bookings.map((b) => b.room).toSet()];
 
     showModalBottomSheet(
       context: context,
@@ -66,10 +62,7 @@ class _ListScreenState extends State<ListScreen> {
                   padding: EdgeInsets.all(16),
                   child: Text(
                     'Filter by Room',
-                    style: TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
                   ),
                 ),
                 ...rooms.map(
@@ -94,30 +87,16 @@ class _ListScreenState extends State<ListScreen> {
     );
   }
 
-  void _openDetail(Booking booking) {
-    Navigator.push(
+  void _openDetail(Booking booking) async {
+    final cancelled = await Navigator.push<bool>(
       context,
-      MaterialPageRoute(
-        builder: (_) => Scaffold(
-          appBar: AppBar(
-            title: const Text('Booking Details'),
-          ),
-          body: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('Room: ${booking.room}'),
-                Text('Date: ${booking.date}'),
-                Text('Time: ${booking.timeSlot}'),
-                Text('Student: ${booking.studentName}'),
-                Text('Matric No: ${booking.matricNo}'),
-              ],
-            ),
-          ),
-        ),
-      ),
+      MaterialPageRoute(builder: (_) => DetailScreen(booking: booking)),
     );
+    if (cancelled == true) {
+      setState(() {
+        _bookings.removeWhere((b) => b.id == booking.id);
+      });
+    }
   }
 
   void _openAddBooking() {
@@ -125,12 +104,8 @@ class _ListScreenState extends State<ListScreen> {
       context,
       MaterialPageRoute(
         builder: (_) => Scaffold(
-          appBar: AppBar(
-            title: const Text('Add Booking'),
-          ),
-          body: const Center(
-            child: Text('Booking Form Screen'),
-          ),
+          appBar: AppBar(title: const Text('Add Booking')),
+          body: const Center(child: Text('Booking Form Screen')),
         ),
       ),
     );
@@ -141,12 +116,8 @@ class _ListScreenState extends State<ListScreen> {
       context,
       MaterialPageRoute(
         builder: (_) => Scaffold(
-          appBar: AppBar(
-            title: const Text('About / Profile'),
-          ),
-          body: const Center(
-            child: Text('Room Booking App'),
-          ),
+          appBar: AppBar(title: const Text('About / Profile')),
+          body: const Center(child: Text('Room Booking App')),
         ),
       ),
     );
@@ -159,9 +130,7 @@ class _ListScreenState extends State<ListScreen> {
       margin: const EdgeInsets.only(bottom: 10),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(14),
-        side: const BorderSide(
-          color: Color(0xFFE0E7E5),
-        ),
+        side: const BorderSide(color: Color(0xFFE0E7E5)),
       ),
       child: InkWell(
         borderRadius: BorderRadius.circular(14),
@@ -172,8 +141,7 @@ class _ListScreenState extends State<ListScreen> {
             children: [
               Expanded(
                 child: Column(
-                  crossAxisAlignment:
-                      CrossAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Row(
                       children: [
@@ -210,18 +178,13 @@ class _ListScreenState extends State<ListScreen> {
                         Expanded(
                           child: Text(
                             booking.studentName,
-                            style: const TextStyle(
-                              fontWeight: FontWeight.w600,
-                            ),
+                            style: const TextStyle(fontWeight: FontWeight.w600),
                           ),
                         ),
                       ],
                     ),
                     Padding(
-                      padding: const EdgeInsets.only(
-                        left: 26,
-                        top: 3,
-                      ),
+                      padding: const EdgeInsets.only(left: 26, top: 3),
                       child: Text(
                         booking.matricNo,
                         style: const TextStyle(
@@ -233,10 +196,7 @@ class _ListScreenState extends State<ListScreen> {
                   ],
                 ),
               ),
-              const Icon(
-                Icons.chevron_right,
-                color: Colors.grey,
-              ),
+              const Icon(Icons.chevron_right, color: Colors.grey),
             ],
           ),
         ),
@@ -295,8 +255,7 @@ class _ListScreenState extends State<ListScreen> {
                       filled: true,
                       fillColor: Colors.white,
                       border: OutlineInputBorder(
-                        borderRadius:
-                            BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(12),
                         borderSide: BorderSide.none,
                       ),
                     ),
@@ -313,8 +272,7 @@ class _ListScreenState extends State<ListScreen> {
                       horizontal: 12,
                     ),
                     shape: RoundedRectangleBorder(
-                      borderRadius:
-                          BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(12),
                     ),
                   ),
                 ),
@@ -322,55 +280,38 @@ class _ListScreenState extends State<ListScreen> {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: 20,
-              vertical: 4,
-            ),
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
             child: Row(
               children: [
                 Expanded(
                   child: Text(
                     _selectedRoom,
-                    style: const TextStyle(
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: const TextStyle(fontWeight: FontWeight.bold),
                   ),
                 ),
                 Text(
                   '${filteredBookings.length} bookings',
-                  style: const TextStyle(
-                    color: Colors.grey,
-                  ),
+                  style: const TextStyle(color: Colors.grey),
                 ),
               ],
             ),
           ),
           Expanded(
             child: groups.isEmpty
-                ? const Center(
-                    child: Text('No bookings found'),
-                  )
+                ? const Center(child: Text('No bookings found'))
                 : ListView(
-                    padding: const EdgeInsets.fromLTRB(
-                      16, 12, 16, 90,
-                    ),
+                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 90),
                     children: groups.entries.map((entry) {
                       return Column(
-                        crossAxisAlignment:
-                            CrossAxisAlignment.start,
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Container(
                             width: double.infinity,
-                            padding:
-                                const EdgeInsets.all(12),
-                            margin: const EdgeInsets.only(
-                              bottom: 10,
-                              top: 8,
-                            ),
+                            padding: const EdgeInsets.all(12),
+                            margin: const EdgeInsets.only(bottom: 10, top: 8),
                             decoration: BoxDecoration(
                               color: const Color(0xFFE0EDE8),
-                              borderRadius:
-                                  BorderRadius.circular(10),
+                              borderRadius: BorderRadius.circular(10),
                             ),
                             child: Row(
                               children: [
@@ -383,8 +324,7 @@ class _ListScreenState extends State<ListScreen> {
                                   child: Text(
                                     '${entry.key} (${entry.value.length})',
                                     style: const TextStyle(
-                                      fontWeight:
-                                          FontWeight.bold,
+                                      fontWeight: FontWeight.bold,
                                       color: Color(0xFF27675D),
                                     ),
                                   ),
@@ -392,9 +332,7 @@ class _ListScreenState extends State<ListScreen> {
                               ],
                             ),
                           ),
-                          ...entry.value.map(
-                            _buildBookingCard,
-                          ),
+                          ...entry.value.map(_buildBookingCard),
                         ],
                       );
                     }).toList(),
