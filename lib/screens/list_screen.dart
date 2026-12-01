@@ -91,19 +91,38 @@ class _ListScreenState extends State<ListScreen> {
 
   // Aliya's Detail Screen
   Future<void> _openDetail(Booking booking) async {
+    bool editRequested = false;
+
     final cancelled = await Navigator.push<bool>(
       context,
-      MaterialPageRoute(builder: (_) => DetailScreen(booking: booking)),
+      MaterialPageRoute(
+        builder: (detailContext) => DetailScreen(
+          booking: booking,
+          onEdit: () {
+            editRequested = true;
+            Navigator.pop(detailContext);
+          },
+        ),
+      ),
     );
 
-    if (cancelled == true && mounted) {
+    if (!mounted) return;
+
+    if (cancelled == true) {
       setState(() {
         _bookings.removeWhere((b) => b.id == booking.id);
+
+        if (_selectedRoom != 'All Rooms' &&
+            !_bookings.any((b) => b.room == _selectedRoom)) {
+          _selectedRoom = 'All Rooms';
+        }
       });
+    } else if (editRequested) {
+      await _openEditBooking(booking);
     }
   }
 
-  // Temporary backup booking form
+  // Sundus's Add Booking Form
   Future<void> _openAddBooking() async {
     final result = await Navigator.push<Booking>(
       context,
@@ -120,6 +139,35 @@ class _ListScreenState extends State<ListScreen> {
 
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Booking added successfully!')),
+      );
+    }
+  }
+
+  // Sundus's Edit Booking Form
+  Future<void> _openEditBooking(Booking booking) async {
+    final result = await Navigator.push<Booking>(
+      context,
+      MaterialPageRoute(
+        builder: (_) =>
+            BookingFormScreen(booking: booking, bookings: _bookings),
+      ),
+    );
+
+    if (result != null && mounted) {
+      setState(() {
+        final index = _bookings.indexWhere((b) => b.id == booking.id);
+
+        if (index != -1) {
+          _bookings[index] = result;
+        }
+
+        _selectedRoom = 'All Rooms';
+        _searchQuery = '';
+        _searchController.clear();
+      });
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Booking updated successfully!')),
       );
     }
   }
