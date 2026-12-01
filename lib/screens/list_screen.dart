@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import '../models/booking.dart';
 import '../data/dummy_bookings.dart';
+import 'about_screen.dart';
 
 class ListScreen extends StatefulWidget {
   const ListScreen({super.key});
@@ -140,14 +141,7 @@ class _ListScreenState extends State<ListScreen> {
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) => Scaffold(
-          appBar: AppBar(
-            title: const Text('About / Profile'),
-          ),
-          body: const Center(
-            child: Text('Room Booking App'),
-          ),
-        ),
+        builder: (_) => const AboutScreen(),
       ),
     );
   }
