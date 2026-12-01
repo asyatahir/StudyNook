@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../models/booking.dart';
 import '../data/dummy_bookings.dart';
 import 'booking_form_screen.dart';
+import 'detail_screen.dart';
+import 'about_screen.dart';
 
 class ListScreen extends StatefulWidget {
   const ListScreen({super.key});
@@ -87,30 +89,21 @@ class _ListScreenState extends State<ListScreen> {
     );
   }
 
-  void _openDetail(Booking booking) {
-    Navigator.push(
+  // Aliya's Detail Screen
+  Future<void> _openDetail(Booking booking) async {
+    final cancelled = await Navigator.push<bool>(
       context,
-      MaterialPageRoute(
-        builder: (_) => Scaffold(
-          appBar: AppBar(title: const Text('Booking Details')),
-          body: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('Room: ${booking.room}'),
-                Text('Date: ${booking.date}'),
-                Text('Time: ${booking.timeSlot}'),
-                Text('Student: ${booking.studentName}'),
-                Text('Matric No: ${booking.matricNo}'),
-              ],
-            ),
-          ),
-        ),
-      ),
+      MaterialPageRoute(builder: (_) => DetailScreen(booking: booking)),
     );
+
+    if (cancelled == true && mounted) {
+      setState(() {
+        _bookings.removeWhere((b) => b.id == booking.id);
+      });
+    }
   }
 
+  // Temporary backup booking form
   Future<void> _openAddBooking() async {
     final result = await Navigator.push<Booking>(
       context,
@@ -131,15 +124,11 @@ class _ListScreenState extends State<ListScreen> {
     }
   }
 
+  // Nadia's About/Profile Screen
   void _openProfile() {
     Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (_) => Scaffold(
-          appBar: AppBar(title: const Text('About / Profile')),
-          body: const Center(child: Text('Room Booking App')),
-        ),
-      ),
+      MaterialPageRoute(builder: (_) => const AboutScreen()),
     );
   }
 
