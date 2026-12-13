@@ -99,10 +99,18 @@ The About/Profile Screen provides information about the application and its deve
 Features:
 
 - Student profile information.
-- Application information.
-- Development team information.
-- Booking history preview.
+- Booking statistics: total bookings, upcoming bookings and completed bookings.
+- Booking History screen with **Completed** and **Upcoming** tabs. Past bookings are shown newest first.
+- E8 status badge (**Upcoming** / **Completed**) on every booking in the history.
+- E10 About section with the app name, version, description and course information.
+- Development team information with all four members' names, matric numbers and roles.
 - Navigation back to the List Screen.
+
+How the E8 status is decided:
+
+- A booking is **Completed** once the end time of its time slot has passed (for example, `2:00–4:00 pm` on `9 Dec 2026` becomes Completed at 4:00 pm that day).
+- Otherwise it is **Upcoming**.
+- The logic lives in `lib/utils/booking_status.dart` and the badge is the reusable `StatusBadge` widget in `lib/widgets/status_badge.dart`.
 
 ## 6. Core Requirements Checklist
 
@@ -157,12 +165,12 @@ The group has selected four extensions.
 |---|---|---|
 | E2 | Sort menu | Planned |
 | E6 | Copy to clipboard | Implemented |
-| E8 | Status / due-date badge | Pending verification |
+| E8 | Status / due-date badge | Implemented |
 | E10 | About-this-app screen with team names | Implemented |
 
 - [ ] E2 — Sort menu
 - [x] E6 — Copy to clipboard
-- [ ] E8 — Status / due-date badge
+- [x] E8 — Status / due-date badge
 - [x] E10 — About-this-app screen with team names
 
 At least three selected extensions will be completed and tested before the final submission.
@@ -201,6 +209,10 @@ StudyNook/
 │   │   └── dummy_bookings.dart
 │   ├── models/
 │   │   └── booking.dart
+│   ├── utils/
+│   │   └── booking_status.dart
+│   ├── widgets/
+│   │   └── status_badge.dart
 │   ├── screens/
 │   │   ├── list_screen.dart
 │   │   ├── detail_screen.dart
@@ -390,6 +402,9 @@ flutter analyze lib
 - [ ] Duplicate room bookings are prevented.
 - [ ] Copy-to-clipboard functionality works.
 - [ ] About/Profile navigation works.
+- [ ] Booking History shows past bookings under Completed, newest first.
+- [ ] New future bookings appear under Upcoming with an Upcoming badge.
+- [ ] About section shows app information and all four team members.
 - [ ] Booking data survives a full application restart.
 - [ ] At least three selected extensions work correctly.
 
@@ -438,7 +453,8 @@ The team uses Git and GitHub to manage source code and collaborate on individual
 | main | Main project branch |
 | member2-detail | Booking Detail Screen development |
 | member3-form | Add/Edit Booking Form development |
-| nadia-profile | About/Profile Screen development |
+| nadia-profile | About/Profile Screen, Booking History, E8 status badge and E10 About section |
+| milestone2-aisyah | E2 sort menu and persistent storage |
 | milestone1-integration | Integration of the four application screens |
 
 Each member develops their assigned features before integrating them into the complete application.
@@ -448,7 +464,8 @@ Each member develops their assigned features before integrating them into the co
 - Booking data is currently stored in memory and resets when the application is fully restarted.
 - Persistent local storage is planned for Milestone 2.
 - The application currently uses predefined study rooms and time slots.
-- The profile information and booking history preview use sample data.
+- The profile information uses a fixed sample student because there is no login yet.
+- The booking statistics and history use the dummy bookings until they are connected to the saved booking list during integration.
 - The application does not currently provide real user authentication.
 - Booking conflicts are checked against the application's local booking list rather than a shared online database.
 - Some selected extensions are still under development or awaiting verification.
@@ -458,7 +475,6 @@ Each member develops their assigned features before integrating them into the co
 - Persistent local storage using shared_preferences.
 - Reusable custom UI components.
 - Additional booking sorting options.
-- Dynamic booking status indicators.
 - Real-time room availability.
 - User authentication using student accounts.
 - Online database integration for shared reservations.
@@ -475,6 +491,7 @@ Planned screenshots:
 - Add/Edit Booking Form
 - Double-booking validation
 - About/Profile Screen
+- Booking History with status badges
 
 ## 22. Demonstration Video
 

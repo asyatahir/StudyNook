@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../models/booking.dart';
 import '../data/dummy_bookings.dart';
+import '../utils/booking_status.dart';
+import '../widgets/status_badge.dart';
 
 // Colours used across the app (same values as list_screen.dart).
 const Color _primary = Color(0xFF27675D);
@@ -35,66 +37,35 @@ const List<_TeamMember> _team = [
   _TeamMember(
     name: '\'Aisyah Syazana Binti Mohd Tahir',
     matricNo: '2312372',
-    role: 'List Screen & Booking model',
+    role: 'List Screen, E2 sort & saved bookings',
   ),
   _TeamMember(
     name: 'Sundus',
     matricNo: '2312638',
-    role: 'Add/Edit Form & validation',
+    role: 'Add/Edit Form & double-booking check',
   ),
   _TeamMember(
     name: 'Aliya Nasuha Binti Shahrom Nizam',
     matricNo: '2315326',
-    role: 'Detail Screen & cancel booking',
+    role: 'Detail Screen & E6 copy to clipboard',
   ),
   _TeamMember(
     name: 'Nadia Erdeena Binti Roshaili',
     matricNo: '2319226',
-    role: 'About/Profile Screen & weekly plan',
+    role: 'Profile, E8 status badge & E10 About',
   ),
 ];
 
-/// Turns a date like "9 Dec 2026" into a DateTime.
-/// Returns null if the text is not in that format.
-DateTime? _parseBookingDate(String text) {
-  const months = {
-    'jan': 1,
-    'feb': 2,
-    'mar': 3,
-    'apr': 4,
-    'may': 5,
-    'jun': 6,
-    'jul': 7,
-    'aug': 8,
-    'sep': 9,
-    'oct': 10,
-    'nov': 11,
-    'dec': 12,
-  };
-
-  final parts = text.trim().split(' ');
-  if (parts.length != 3 || parts[1].length < 3) return null;
-
-  final day = int.tryParse(parts[0]);
-  final month = months[parts[1].toLowerCase().substring(0, 3)];
-  final year = int.tryParse(parts[2]);
-  if (day == null || month == null || year == null) return null;
-
-  return DateTime(year, month, day);
-}
-
-/// A booking is "past" once its date is before today.
-bool _isPast(Booking booking) {
-  final date = _parseBookingDate(booking.date);
-  if (date == null) return false;
-
-  final now = DateTime.now();
-  final today = DateTime(now.year, now.month, now.day);
-  return date.isBefore(today);
-}
-
 class AboutScreen extends StatelessWidget {
-  const AboutScreen({super.key});
+  /// The bookings to count and show in Booking History.
+  /// Pass the List Screen's saved bookings here during integration:
+  ///   AboutScreen(bookings: _bookings)
+  /// If nothing is passed, the dummy bookings are used.
+  final List<Booking>? bookings;
+
+  const AboutScreen({super.key, this.bookings});
+
+  List<Booking> get _bookings => bookings ?? dummyBookings;
 
   void _showComingSoon(BuildContext context, String feature) {
     ScaffoldMessenger.of(context)
@@ -133,7 +104,9 @@ class AboutScreen extends StatelessWidget {
   void _openHistory(BuildContext context) {
     Navigator.push(
       context,
-      MaterialPageRoute(builder: (_) => const BookingHistoryScreen()),
+      MaterialPageRoute(
+        builder: (_) => BookingHistoryScreen(bookings: _bookings),
+      ),
     );
   }
 
@@ -331,7 +304,10 @@ class AboutScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final pastCount = dummyBookings.where(_isPast).length;
+    final all = _bookings;
+    final completedCount =
+        all.where((b) => statusOf(b) == BookingStatus.completed).length;
+    final upcomingCount = all.length - completedCount;
 
     return Scaffold(
       backgroundColor: _background,
@@ -354,13 +330,13 @@ class AboutScreen extends StatelessWidget {
             _buildMenuTile(
               icon: Icons.calendar_month,
               title: 'My Bookings',
-              subtitle: '${dummyBookings.length} bookings',
+              subtitle: '${all.length} bookings • $upcomingCount upcoming',
               onTap: () => Navigator.pop(context),
             ),
             _buildMenuTile(
               icon: Icons.history,
               title: 'Booking History',
-              subtitle: '$pastCount past bookings',
+              subtitle: '$completedCount completed bookings',
               onTap: () => _openHistory(context),
             ),
           ]),
@@ -410,59 +386,98 @@ class AboutScreen extends StatelessWidget {
   }
 }
 
+/// Shows the student's bookings split into Completed (history)
+/// and Upcoming, each with its E8 status badge.
 class BookingHistoryScreen extends StatelessWidget {
-  const BookingHistoryScreen({super.key});
+  final List<Booking> bookings;
+
+  /// Only for tests: pretend the current time is this.
+  final DateTime? now;
+
+  const BookingHistoryScreen({super.key, required this.bookings, this.now});
+
+  Widget _buildEmpty(String message) {
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(Icons.history, size: 48, color: Colors.grey),
+          const SizedBox(height: 12),
+          Text(message),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildBookingTile(Booking booking) {
+    return Card(
+      elevation: 0,
+      color: Colors.white,
+      margin: const EdgeInsets.only(bottom: 10),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(14),
+        side: const BorderSide(color: _border),
+      ),
+      child: ListTile(
+        leading: const Icon(Icons.meeting_room_outlined, color: _primary),
+        title: Text(
+          booking.room,
+          style: const TextStyle(fontWeight: FontWeight.w600),
+        ),
+        subtitle: Text('${booking.date} • ${booking.timeSlot}'),
+        trailing: StatusBadge(booking: booking, now: now),
+      ),
+    );
+  }
+
+  Widget _buildList(List<Booking> items, String emptyMessage) {
+    if (items.isEmpty) return _buildEmpty(emptyMessage);
+
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: items.map(_buildBookingTile).toList(),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
-    final pastBookings = dummyBookings.where(_isPast).toList();
+    // Most recent past booking first; nearest upcoming booking first.
+    final completed = sortedByTime(
+      bookings.where((b) => statusOf(b, now: now) == BookingStatus.completed),
+      newestFirst: true,
+    );
+    final upcoming = sortedByTime(
+      bookings.where((b) => statusOf(b, now: now) == BookingStatus.upcoming),
+    );
 
-    return Scaffold(
-      backgroundColor: _background,
-      appBar: AppBar(
-        backgroundColor: _primary,
-        foregroundColor: Colors.white,
-        title: const Text(
-          'Booking History',
-          style: TextStyle(fontWeight: FontWeight.bold),
+    return DefaultTabController(
+      length: 2,
+      child: Scaffold(
+        backgroundColor: _background,
+        appBar: AppBar(
+          backgroundColor: _primary,
+          foregroundColor: Colors.white,
+          title: const Text(
+            'Booking History',
+            style: TextStyle(fontWeight: FontWeight.bold),
+          ),
+          bottom: TabBar(
+            labelColor: Colors.white,
+            unselectedLabelColor: Colors.white70,
+            indicatorColor: Colors.white,
+            tabs: [
+              Tab(text: 'Completed (${completed.length})'),
+              Tab(text: 'Upcoming (${upcoming.length})'),
+            ],
+          ),
+        ),
+        body: TabBarView(
+          children: [
+            _buildList(completed, 'No past bookings yet'),
+            _buildList(upcoming, 'No upcoming bookings'),
+          ],
         ),
       ),
-      body: pastBookings.isEmpty
-          ? const Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(Icons.history, size: 48, color: Colors.grey),
-                  SizedBox(height: 12),
-                  Text('No past bookings yet'),
-                ],
-              ),
-            )
-          : ListView(
-              padding: const EdgeInsets.all(16),
-              children: pastBookings.map((booking) {
-                return Card(
-                  elevation: 0,
-                  color: Colors.white,
-                  margin: const EdgeInsets.only(bottom: 10),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
-                    side: const BorderSide(color: _border),
-                  ),
-                  child: ListTile(
-                    leading: const Icon(
-                      Icons.meeting_room_outlined,
-                      color: _primary,
-                    ),
-                    title: Text(
-                      booking.room,
-                      style: const TextStyle(fontWeight: FontWeight.w600),
-                    ),
-                    subtitle: Text('${booking.date} • ${booking.timeSlot}'),
-                  ),
-                );
-              }).toList(),
-            ),
     );
   }
 }
