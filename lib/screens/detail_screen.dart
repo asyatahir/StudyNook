@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../models/booking.dart';
+import '../widgets/booking_info_row.dart';
 
 /// Detail Screen – shows one booking and lets the user cancel it.
 ///
@@ -30,7 +31,6 @@ class DetailScreen extends StatelessWidget {
   static const Color _primary = Color(0xFF27675D);
   static const Color _background = Color(0xFFF5F7F6);
   static const Color _border = Color(0xFFE0E7E5);
-  static const Color _tint = Color(0xFFE0EDE8);
 
   // ---------- Actions ----------
 
@@ -59,10 +59,33 @@ class DetailScreen extends StatelessWidget {
           size: 36,
         ),
         title: const Text('Cancel this booking?'),
-        content: Text(
-          '${booking.room}\n${booking.date}, ${booking.timeSlot}\n\n'
-          'This cannot be undone.',
-          textAlign: TextAlign.center,
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            BookingInfoRow(
+              icon: Icons.meeting_room_outlined,
+              label: 'Room',
+              value: booking.room,
+              compact: true,
+            ),
+            BookingInfoRow(
+              icon: Icons.calendar_today_outlined,
+              label: 'Date',
+              value: booking.date,
+              compact: true,
+            ),
+            BookingInfoRow(
+              icon: Icons.access_time,
+              label: 'Time slot',
+              value: booking.timeSlot,
+              compact: true,
+            ),
+            const SizedBox(height: 8),
+            const Text(
+              'This cannot be undone.',
+              style: TextStyle(color: Colors.red),
+            ),
+          ],
         ),
         actions: [
           TextButton(
@@ -87,44 +110,6 @@ class DetailScreen extends StatelessWidget {
   }
 
   // ---------- UI pieces ----------
-
-  Widget _infoRow(IconData icon, String label, String value) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 12),
-      child: Row(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: _tint,
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Icon(icon, size: 20, color: _primary),
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  label,
-                  style: const TextStyle(color: Colors.grey, fontSize: 12),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  value,
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 
   Widget _card({required Widget child}) {
     return Container(
@@ -223,9 +208,17 @@ class DetailScreen extends StatelessWidget {
                   'Schedule',
                   style: TextStyle(fontWeight: FontWeight.bold),
                 ),
-                _infoRow(Icons.calendar_today_outlined, 'Date', booking.date),
+                BookingInfoRow(
+                  icon: Icons.calendar_today_outlined,
+                  label: 'Date',
+                  value: booking.date,
+                ),
                 const Divider(height: 1, color: _border),
-                _infoRow(Icons.access_time, 'Time slot', booking.timeSlot),
+                BookingInfoRow(
+                  icon: Icons.access_time,
+                  label: 'Time slot',
+                  value: booking.timeSlot,
+                ),
               ],
             ),
           ),
@@ -240,13 +233,17 @@ class DetailScreen extends StatelessWidget {
                   'Booked by',
                   style: TextStyle(fontWeight: FontWeight.bold),
                 ),
-                _infoRow(
-                  Icons.person_outline,
-                  'Student name',
-                  booking.studentName,
+                BookingInfoRow(
+                  icon: Icons.person_outline,
+                  label: 'Student name',
+                  value: booking.studentName,
                 ),
                 const Divider(height: 1, color: _border),
-                _infoRow(Icons.badge_outlined, 'Matric no.', booking.matricNo),
+                BookingInfoRow(
+                  icon: Icons.badge_outlined,
+                  label: 'Matric no.',
+                  value: booking.matricNo,
+                ),
               ],
             ),
           ),

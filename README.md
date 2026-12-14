@@ -1,4 +1,3 @@
-
 # StudyNook — Study Room Booking App
 
 > Find a room. Book a slot. Study with ease.
@@ -74,6 +73,7 @@ Features:
 - Provides a Cancel Booking option.
 - Displays a confirmation dialog before cancellation.
 - Supports copying booking information to the clipboard.
+- Uses the reusable `BookingInfoRow` widget (`lib/widgets/booking_info_row.dart`) for each piece of booking information, both on the screen and in the cancel confirmation dialog.
 
 ### 5.3 Add/Edit Booking Form
 
@@ -122,7 +122,7 @@ How the E8 status is decided:
 | 4 | Data persistence after a full application restart | Planned |
 | 5 | Search or filter functionality | Implemented |
 | 6 | Form validation with at least two rules | Implemented |
-| 7 | Custom widget reused in at least two places | Pending verification |
+| 7 | Custom widget reused in at least two places | Implemented |
 
 - [x] Four connected application screens
 - [x] Booking model with six fields
@@ -133,7 +133,7 @@ How the E8 status is decided:
 - [ ] Persistent data storage
 - [x] Search and filter
 - [x] Form validation
-- [ ] Reusable custom widget in at least two places
+- [x] Reusable custom widget in at least two places
 
 Implemented features are subject to final runtime testing.
 
@@ -212,6 +212,7 @@ StudyNook/
 │   ├── utils/
 │   │   └── booking_status.dart
 │   ├── widgets/
+│   │   ├── booking_info_row.dart
 │   │   └── status_badge.dart
 │   ├── screens/
 │   │   ├── list_screen.dart
@@ -438,7 +439,7 @@ flutter analyze lib
 
 - [ ] Complete all core requirements
 - [ ] Complete at least three extensions
-- [ ] Complete reusable custom widget requirement
+- [x] Complete reusable custom widget requirement
 - [ ] Final application testing
 - [ ] Final README documentation
 - [ ] Two-minute demonstration recording
@@ -455,6 +456,7 @@ The team uses Git and GitHub to manage source code and collaborate on individual
 | member3-form | Add/Edit Booking Form development |
 | nadia-profile | About/Profile Screen, Booking History, E8 status badge and E10 About section |
 | milestone2-aisyah | E2 sort menu and persistent storage |
+| milestone2-aliya | BookingInfoRow reusable widget and Detail Screen improvements |
 | milestone1-integration | Integration of the four application screens |
 
 Each member develops their assigned features before integrating them into the complete application.
@@ -473,7 +475,6 @@ Each member develops their assigned features before integrating them into the co
 ## 20. Future Improvements
 
 - Persistent local storage using shared_preferences.
-- Reusable custom UI components.
 - Additional booking sorting options.
 - Real-time room availability.
 - User authentication using student accounts.
