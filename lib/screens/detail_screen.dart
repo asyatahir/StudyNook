@@ -6,24 +6,15 @@ import '../widgets/booking_info_row.dart';
 
 /// Detail Screen – shows one booking and lets the user cancel it.
 ///
-/// Open it from the List Screen like this:
+/// Displays booking information, supports copying details to the
+/// clipboard (E6), and allows editing or cancelling a booking.
 ///
-///   final cancelled = await Navigator.push<bool>(
-///     context,
-///     MaterialPageRoute(builder: (_) => DetailScreen(booking: booking)),
-///   );
-///   if (cancelled == true) {
-///     setState(() => _bookings.removeWhere((b) => b.id == booking.id));
-///   }
-///
-/// The screen pops with `true` when the booking was cancelled,
-/// and with nothing (null) when the user just goes back.
+/// The screen returns `true` when the booking is cancelled,
+/// or `null` when the user goes back without cancelling.
 class DetailScreen extends StatelessWidget {
   final Booking booking;
 
-  /// Optional: called when the user taps "Edit". The leader can pass a
-  /// function that opens the Add/Edit form. If it is null, the Edit button
-  /// is hidden, so this screen works on its own before the merge.
+  /// Optional callback that opens the Edit Booking form.
   final VoidCallback? onEdit;
 
   const DetailScreen({super.key, required this.booking, this.onEdit});
@@ -44,7 +35,9 @@ class DetailScreen extends StatelessWidget {
   // E6: copy item details to clipboard
   Future<void> _copyDetails(BuildContext context) async {
     await Clipboard.setData(ClipboardData(text: _detailsText));
+
     if (!context.mounted) return;
+
     ScaffoldMessenger.of(context)
         .showSnackBar(const SnackBar(content: Text('Booking details copied')));
   }
@@ -106,6 +99,7 @@ class DetailScreen extends StatelessWidget {
     ScaffoldMessenger.of(
       context,
     ).showSnackBar(SnackBar(content: Text('Booking ${booking.id} cancelled')));
+
     Navigator.pop(context, true);
   }
 

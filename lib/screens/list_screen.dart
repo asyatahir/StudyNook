@@ -5,6 +5,7 @@ import '../services/booking_storage.dart';
 import 'booking_form_screen.dart';
 import 'detail_screen.dart';
 import 'about_screen.dart';
+import '../widgets/status_badge.dart';
 
 class ListScreen extends StatefulWidget {
   const ListScreen({super.key});
@@ -268,8 +269,9 @@ class _ListScreenState extends State<ListScreen> {
       if (!await _saveBookings(
             _bookings.where((b) => b.id != booking.id).toList(),
           ) ||
-          !mounted)
+          !mounted) {
         return;
+      }
       setState(() {
         if (_selectedRoom != 'All Rooms' &&
             !_bookings.any((b) => b.room == _selectedRoom)) {
@@ -333,7 +335,7 @@ class _ListScreenState extends State<ListScreen> {
   void _openProfile() {
     Navigator.push(
       context,
-      MaterialPageRoute(builder: (_) => const AboutScreen()),
+      MaterialPageRoute(builder: (_) => AboutScreen(bookings: _bookings)),
     );
   }
 
@@ -380,6 +382,8 @@ class _ListScreenState extends State<ListScreen> {
                         Text(booking.timeSlot),
                       ],
                     ),
+                    const SizedBox(height: 10),
+                    StatusBadge(booking: booking),
                     const SizedBox(height: 12),
                     Row(
                       children: [
