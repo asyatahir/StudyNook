@@ -40,20 +40,28 @@ flutter run -d chrome
 
 To run using an Android emulator, start the emulator before running the application.
 
-## Demo Video
+## Demo Videos
 
-The final group demonstration combines the individual presentations of all four members into one video under 10 minutes, as approved by the lecturer.
+### Individual Demonstrations
+
+Each team member demonstrates their individual contributions and implemented features in the following videos.
+
+| Member | Matric Number | Features Demonstrated | Video Link |
+|---|---|---|---|
+| 'Aisyah Syazana Binti Mohd Tahir | 2312372 | List Screen, Booking model, search and filter, E2 sorting, persistent storage and integration | [Watch Video](https://youtu.be/2IsoeO95VfY) |
+| Sundus | 2312638 | Add/Edit Booking Form, form validation and double-booking prevention | [Watch Video](https://youtu.be/omTR2qcSwXc) |
+| Aliya Nasuha Binti Shahrom Nizam | 2315326 | Detail Screen, cancellation confirmation, E6 copy-to-clipboard and reusable custom widget | [Watch Video](https://youtu.be/z45t8uw5Bws) |
+| Nadia Erdeena Binti Roshaili | 2319226 | About/Profile Screen, Booking History, E8 status badges and E10 application and team information | [Watch Video](https://youtu.be/_3z-mzKhVmU) |
+
+### Combined Group Demonstration
+
+The combined demonstration presents the completed StudyNook application and the contributions of all four members of Team Thestrals.
+
+[![StudyNook Final Group Demonstration](https://img.youtube.com/vi/852tgltkiCw/hqdefault.jpg)](https://youtu.be/852tgltkiCw)
 
 **YouTube:** [Watch StudyNook Final Group Demonstration](https://youtu.be/852tgltkiCw)
 
-[![StudyNook Final Demonstration](https://img.youtube.com/vi/852tgltkiCw/hqdefault.jpg)](https://youtu.be/852tgltkiCw)
 
-| Member | Demonstration Topic |
-|---|---|
-| Aisyah | List Screen, Booking model, search, filter, sorting and persistent storage |
-| Sundus | Add/Edit Booking Form, validation and double-booking prevention |
-| Aliya | Detail Screen, cancellation, copy-to-clipboard and reusable widget |
-| Nadia | About/Profile Screen, Booking History and status badges |
 
 ## Features Checklist
 
